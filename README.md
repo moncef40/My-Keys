@@ -1,17 +1,17 @@
-# مفاتيحي | Mafateeh
+# Mafateeh
 
-تطبيق ويندوز خفيف لإسناد اختصارات لوحة المفاتيح إلى التطبيقات والملفات، مع واجهة متعددة اللغات ووضعين فاتح وداكن.
+A lightweight Windows app for assigning keyboard shortcuts to applications and files. Mafateeh includes a multilingual interface and light and dark themes.
 
-## المزايا
+## Features
 
-- إضافة تطبيق أو ملف وربطه بتركيبة مفاتيح.
-- دعم العربية والإنجليزية والفرنسية والإسبانية والروسية والصينية.
-- واجهة فاتحة أو داكنة.
-- دعم اختصارات عامة عبر واجهات Windows.
+- Assign a keyboard shortcut to an application or file.
+- Interface languages: Arabic, English, French, Spanish, Russian, and Chinese.
+- Light and dark themes.
+- Global keyboard shortcuts through Windows APIs.
 
-## التشغيل من المصدر
+## Run from source
 
-يتطلب Windows وPython 3.10 أو أحدث.
+Requires Windows and Python 3.10 or newer.
 
 ```powershell
 py -m venv .venv
@@ -20,28 +20,20 @@ py -m pip install -r requirements.txt
 py mafateeh.py
 ```
 
-أو شغّل `run.bat`.
+You can also run `run.bat`.
 
-## بناء ملف EXE
+## Build the EXE
 
-شغّل `build.bat`. سيُنشأ الملف `dist/Mafateeh.exe` باستخدام PyInstaller بنمط الملف الواحد.
+Run `build.bat`. PyInstaller creates a single-file executable at `dist/Mafateeh.exe`.
 
-## الاعتمادات
+## Dependencies
 
 - PySide6-Essentials
-- pywin32 (على Windows)
-- PyInstaller (للبناء فقط)
+- pywin32 (Windows only)
+- PyInstaller (build only; installed by `build.bat`)
 
-تُثبّت الاعتمادات من `requirements.txt`، ويُثبّت PyInstaller تلقائياً بواسطة `build.bat`.
+## License
 
-## الترخيص
+Licensed under the GNU General Public License v3.0 only. See `LICENSE`.
 
-هذا المشروع مرخّص بموجب GNU GPL الإصدار 3 فقط (GPL-3.0-only). راجع ملف `LICENSE`.
-
-## English
-
-Mafateeh is a lightweight Windows app for assigning keyboard shortcuts to applications and files. It includes Arabic, English, French, Spanish, Russian, and Chinese UI, plus light and dark themes.
-
-Requirements: Windows and Python 3.10+. Install dependencies with `py -m pip install -r requirements.txt`, then run `py mafateeh.py` or `run.bat`. Build a single-file executable by running `build.bat`; the result is `dist/Mafateeh.exe`.
-
-Licensed under GNU GPL v3 only. See `LICENSE`.
+For Arabic instructions, see [README.ar.md](README.ar.md).
