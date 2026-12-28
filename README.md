@@ -1,5 +1,7 @@
 # Mafateeh
 
+[GPL-3](LICENSE) · [README (English)](README.md) · [README بالعربية](README.ar.md)
+
 A lightweight Windows app for assigning keyboard shortcuts to applications and files. Mafateeh includes a multilingual interface and light and dark themes.
 
 ## Features
