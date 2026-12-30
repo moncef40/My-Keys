@@ -5,7 +5,7 @@ import os
 import sys
 from pathlib import Path
 
-from PySide6.QtCore import QAbstractNativeEventFilter, QFileInfo, QRectF, QSize, Qt, QTimer, Signal
+from PySide6.QtCore import QAbstractNativeEventFilter, QEvent, QFileInfo, QRectF, QSize, Qt, QTimer, Signal
 from PySide6.QtGui import QColor, QFont, QIcon, QPainter, QPen, QPixmap
 from PySide6.QtNetwork import QLocalServer, QLocalSocket
 from PySide6.QtWidgets import (
@@ -65,6 +65,12 @@ QScrollArea, #cards {{ background: transparent; border: none; }}
 #count {{ background: {surface}; border: 1px solid {line}; border-radius: 10px; padding: 9px 13px; color: {muted}; font-weight: 600; }}
 #statusBar {{ background: {surface}; border: 1px solid {line}; border-radius: 12px; }}
 #statusDot {{ color: {accent}; font-size: 17px; font-weight: 700; }}
+#titleBar {{ background: transparent; }}
+#windowCaption {{ color: {muted}; font-size: 12px; font-weight: 600; }}
+QPushButton#windowControl, QPushButton#windowClose {{ background: transparent; border: none;
+    border-radius: 8px; padding: 0; color: {muted}; font-size: 18px; font-weight: 500; }}
+QPushButton#windowControl:hover {{ background: {surface}; color: {ink}; }}
+QPushButton#windowClose:hover {{ background: {danger}; color: #FFFFFF; }}
 QListWidget {{ background: {surface}; border: 1px solid {line}; border-radius: 12px; padding: 6px; }}
 QListWidget::item {{ padding: 9px; border-radius: 8px; }}
 QListWidget::item:selected {{ background: {accent}; color: {on_accent}; }}
@@ -246,6 +252,66 @@ class Elided(QLabel):
         text = self.fontMetrics().elidedText(self.full, Qt.ElideMiddle, self.width())
         align = Qt.AlignRight if self.layoutDirection() == Qt.RightToLeft else Qt.AlignLeft
         p.drawText(self.rect(), Qt.AlignAbsolute | align | Qt.AlignVCenter, text)
+
+
+class TitleBar(QFrame):
+    """شريط عنوان مدمج مع ألوان التطبيق وأزرار نافذة ويندوز."""
+
+    def __init__(self, window, t):
+        super().__init__(window)
+        self.window_ = window
+        self.setObjectName("titleBar")
+        self.setFixedHeight(38)
+        self.setLayoutDirection(Qt.LeftToRight)
+
+        row = QHBoxLayout(self)
+        row.setContentsMargins(6, 0, 12, 0)
+        row.setSpacing(8)
+
+        icon = QLabel()
+        icon.setPixmap(app_icon().pixmap(22, 22))
+        icon.setFixedSize(24, 24)
+        row.addWidget(icon, alignment=Qt.AlignVCenter)
+        self.caption = label(window.windowTitle(), "windowCaption")
+        row.addWidget(self.caption, alignment=Qt.AlignVCenter)
+        row.addStretch(1)
+
+        controls = (
+            ("−", "window_minimize", window.showMinimized, "windowControl"),
+            ("□", "window_maximize", self.toggle_maximize, "windowControl"),
+            ("×", "window_close", window.close, "windowClose"),
+        )
+        self.buttons = []
+        for glyph, key, action, object_name in controls:
+            control = QPushButton(glyph)
+            control.setObjectName(object_name)
+            control.setFixedSize(36, 30)
+            control.setCursor(Qt.PointingHandCursor)
+            control.setToolTip(t(key))
+            control.setAccessibleName(t(key))
+            control.setAutoDefault(False)
+            control.clicked.connect(action)
+            row.addWidget(control)
+            self.buttons.append(control)
+        self.maximize_button = self.buttons[1]
+
+        self.drag_widgets = (self, icon, self.caption)
+        for widget in self.drag_widgets:
+            widget.installEventFilter(window)
+
+    def toggle_maximize(self):
+        if self.window_.isMaximized():
+            self.window_.showNormal()
+        else:
+            self.window_.showMaximized()
+        self.update_state()
+
+    def update_state(self):
+        maximized = self.window_.isMaximized()
+        self.maximize_button.setText("❐" if maximized else "□")
+        key = "window_restore" if maximized else "window_maximize"
+        self.maximize_button.setToolTip(self.window_.t(key))
+        self.maximize_button.setAccessibleName(self.window_.t(key))
 
 
 class Card(QFrame):
@@ -467,8 +533,10 @@ class AddDialog(QDialog):
 class MainWindow(QMainWindow):
     def __init__(self, store, hotkeys):
         super().__init__()
+        self.setWindowFlags(Qt.Window | Qt.FramelessWindowHint)
         self.store, self.hotkeys = store, hotkeys
         self.quitting = False
+        self._resize_cursor_widget = None
         self.resize(940, 680)
         self.setMinimumSize(780, 560)
         self.tray = QSystemTrayIcon(app_icon(), self)
@@ -487,9 +555,17 @@ class MainWindow(QMainWindow):
         self.setWindowTitle(t("title"))
 
         root = QWidget(objectName="root")
-        layout = QVBoxLayout(root)
-        layout.setContentsMargins(30, 26, 30, 20)
+        outer = QVBoxLayout(root)
+        outer.setContentsMargins(0, 0, 0, 0)
+        outer.setSpacing(0)
+        self.titlebar = TitleBar(self, t)
+        outer.addWidget(self.titlebar)
+
+        content = QWidget()
+        layout = QVBoxLayout(content)
+        layout.setContentsMargins(24, 8, 24, 18)
         layout.setSpacing(17)
+        outer.addWidget(content, 1)
 
         hero = QFrame(objectName="hero")
         header = QHBoxLayout(hero)
@@ -548,6 +624,7 @@ class MainWindow(QMainWindow):
         status_layout.addWidget(status, 1)
         layout.addWidget(status_bar)
         self.setCentralWidget(root)
+        app.installEventFilter(self)
 
         menu = QMenu(self)
         menu.addAction(t("tray_show"), self.reveal)
@@ -555,6 +632,77 @@ class MainWindow(QMainWindow):
         self.tray.setContextMenu(menu)
         self.tray.setToolTip(t("tray_tip"))
         self.refresh()
+
+    def eventFilter(self, watched, event):
+        if (hasattr(self, "titlebar") and watched in self.titlebar.drag_widgets
+                and event.type() in (QEvent.MouseButtonPress, QEvent.MouseButtonDblClick)
+                and event.button() == Qt.LeftButton):
+            if event.type() == QEvent.MouseButtonDblClick:
+                self.titlebar.toggle_maximize()
+                return True
+            handle = self.windowHandle()
+            if handle is not None:
+                handle.startSystemMove()
+                return True
+
+        if isinstance(watched, QWidget) and watched.window() is self:
+            if event.type() == QEvent.MouseMove and not self.isMaximized():
+                pos = self.mapFromGlobal(event.globalPosition().toPoint())
+                edge = self._resize_edge(pos.x(), pos.y())
+                if edge:
+                    cursor = {
+                        Qt.LeftEdge | Qt.TopEdge: Qt.SizeFDiagCursor,
+                        Qt.RightEdge | Qt.BottomEdge: Qt.SizeFDiagCursor,
+                        Qt.RightEdge | Qt.TopEdge: Qt.SizeBDiagCursor,
+                        Qt.LeftEdge | Qt.BottomEdge: Qt.SizeBDiagCursor,
+                        Qt.LeftEdge | Qt.RightEdge: Qt.SizeHorCursor,
+                        Qt.TopEdge | Qt.BottomEdge: Qt.SizeVerCursor,
+                        Qt.LeftEdge: Qt.SizeHorCursor,
+                        Qt.RightEdge: Qt.SizeHorCursor,
+                        Qt.TopEdge: Qt.SizeVerCursor,
+                        Qt.BottomEdge: Qt.SizeVerCursor,
+                    }.get(edge, Qt.SizeAllCursor)
+                    watched.setCursor(cursor)
+                    self._resize_cursor_widget = watched
+                elif self._resize_cursor_widget is watched:
+                    watched.unsetCursor()
+                    self._resize_cursor_widget = None
+            elif (event.type() == QEvent.MouseButtonPress and event.button() == Qt.LeftButton
+                  and not self.isMaximized()):
+                pos = self.mapFromGlobal(event.globalPosition().toPoint())
+                edge = self._resize_edge(pos.x(), pos.y())
+                if edge:
+                    handle = self.windowHandle()
+                    if handle is not None and handle.startSystemResize(edge):
+                        return True
+        return super().eventFilter(watched, event)
+
+    def _resize_edge(self, x, y):
+        margin = 8
+        left, right = x <= margin, x >= self.width() - margin
+        top, bottom = y <= margin, y >= self.height() - margin
+        if left and top:
+            return Qt.LeftEdge | Qt.TopEdge
+        if right and top:
+            return Qt.RightEdge | Qt.TopEdge
+        if left and bottom:
+            return Qt.LeftEdge | Qt.BottomEdge
+        if right and bottom:
+            return Qt.RightEdge | Qt.BottomEdge
+        if left:
+            return Qt.LeftEdge
+        if right:
+            return Qt.RightEdge
+        if top:
+            return Qt.TopEdge
+        if bottom:
+            return Qt.BottomEdge
+        return 0
+
+    def changeEvent(self, event):
+        super().changeEvent(event)
+        if event.type() == QEvent.WindowStateChange and hasattr(self, "titlebar"):
+            self.titlebar.update_state()
 
     def refresh(self):
         t = self.t
