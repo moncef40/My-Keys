@@ -1,4 +1,4 @@
-"""مفاتيحي: افتح تطبيقاتك وملفاتك باختصارات لوحة مفاتيح عامة."""
+"""My Keys: افتح تطبيقاتك وملفاتك باختصارات لوحة مفاتيح عامة."""
 import ctypes
 import json
 import os
@@ -794,7 +794,7 @@ def main():
     app.setWindowIcon(app_icon())
 
     # نسخة واحدة فقط: التشغيل الثاني يُظهر النافذة الأولى
-    name = "Mafateeh-" + os.environ.get("USERNAME", "user")
+    name = "My Keys-" + os.environ.get("USERNAME", "user")
     socket = QLocalSocket()
     socket.connectToServer(name)
     if socket.waitForConnected(300):
@@ -816,3 +816,4 @@ def main():
 
 if __name__ == "__main__":
     sys.exit(main())
+

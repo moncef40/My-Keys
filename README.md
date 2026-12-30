@@ -1,8 +1,8 @@
-# My-keys
+# My Keys
 
 [GPL-3](LICENSE) · [README (English)](README.md) · [README بالعربية](README.ar.md)
 
-A lightweight Windows app for assigning keyboard shortcuts to applications and files. Mafateeh includes a multilingual interface and light and dark themes.
+A lightweight Windows app for assigning keyboard shortcuts to applications and files. My Keys includes a multilingual interface and light and dark themes.
 
 ## Features
 
@@ -19,14 +19,14 @@ Requires Windows and Python 3.10 or newer.
 py -m venv .venv
 .venv\Scripts\Activate.ps1
 py -m pip install -r requirements.txt
-py mafateeh.py
+py my_keys.py
 ```
 
 You can also run `run.bat`.
 
 ## Build the EXE
 
-Run `build.bat`. PyInstaller creates a single-file executable at `dist/Mafateeh.exe`.
+Run `build.bat`. PyInstaller creates a single-file executable at `dist/MyKeys.exe`.
 
 ## Dependencies
 
@@ -39,3 +39,5 @@ Run `build.bat`. PyInstaller creates a single-file executable at `dist/Mafateeh.
 Licensed under the GNU General Public License v3.0 only. See `LICENSE`.
 
 For Arabic instructions, see [README.ar.md](README.ar.md).
+
+

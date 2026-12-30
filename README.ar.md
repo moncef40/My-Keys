@@ -1,4 +1,4 @@
-# مفاتيحي | Mafateeh
+# مفاتيحي | My Keys
 
 [GPL-3](LICENSE) · [README (English)](README.md) · [README بالعربية](README.ar.md)
 
@@ -19,14 +19,14 @@
 py -m venv .venv
 .venv\Scripts\Activate.ps1
 py -m pip install -r requirements.txt
-py mafateeh.py
+py my_keys.py
 ```
 
 يمكنك أيضاً تشغيل `run.bat`.
 
 ## بناء ملف EXE
 
-شغّل `build.bat`. سينشئ PyInstaller ملفاً تنفيذياً مستقلاً في `dist/Mafateeh.exe`.
+شغّل `build.bat`. سينشئ PyInstaller ملفاً تنفيذياً مستقلاً في `dist/MyKeys.exe`.
 
 ## الاعتمادات
 
@@ -39,3 +39,4 @@ py mafateeh.py
 مرخّص بموجب GNU GPL الإصدار 3 فقط. راجع ملف `LICENSE`.
 
 للتعليمات بالإنجليزية، راجع [README.md](README.md).
+

@@ -23,7 +23,7 @@ if IS_WINDOWS:
     shell32 = ctypes.WinDLL("shell32")
 
 LINKS_DIR = Path(os.environ.get("APPDATA", str(Path.home()))) / \
-    "Microsoft/Windows/Start Menu/Programs/Mafateeh"
+    "Microsoft/Windows/Start Menu/Programs/My Keys"
 
 _NAMED_KEYS = {
     0x08: "Backspace", 0x09: "Tab", 0x0D: "Enter", 0x13: "Pause", 0x14: "CapsLock",
@@ -95,7 +95,7 @@ def create_link(mods, vk, target):
         flags = (1 if mods & MOD_SHIFT else 0) | (2 if mods & MOD_CTRL else 0) \
             | (4 if mods & MOD_ALT else 0)
         link.SetHotkey((flags << 8) | vk)
-        link.SetDescription("Mafateeh system shortcut")
+        link.SetDescription("My Keys system shortcut")
         path = link_path(mods, vk)
         link.QueryInterface(pythoncom.IID_IPersistFile).Save(str(path), 0)
         _notify(path)
