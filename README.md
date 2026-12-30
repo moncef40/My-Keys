@@ -1,4 +1,4 @@
-# Mafateeh
+# My-keys
 
 [GPL-3](LICENSE) · [README (English)](README.md) · [README بالعربية](README.ar.md)
 
